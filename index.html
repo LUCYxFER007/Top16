@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wrong QR Code - Treasure Hunt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.05;
+            filter: blur(40px);
+        }
+
+        .blob1 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            top: -100px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .blob2 {
+            width: 250px;
+            height: 250px;
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            bottom: -100px;
+            left: -100px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        .blob3 {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            top: 50%;
+            left: 50%;
+            animation: float 12s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            33% {
+                transform: translate(30px, -30px);
+            }
+            66% {
+                transform: translate(-30px, 30px);
+            }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* Error icon animation */
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-10px);
+            }
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Main heading */
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d4ff, #0099ff, #ff1493);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: fadeInDown 1s ease-out;
+            letter-spacing: -1px;
+        }
+
+        /* Subheading */
+        h2 {
+            font-size: 1.5rem;
+            color: #cccccc;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        /* Main message */
+        .message {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 40px 0;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1);
+            animation: slideUp 1s ease-out 0.4s backwards;
+        }
+
+        .message p {
+            font-size: 2rem;
+            color: #ffffff;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .message span {
+            color: #00d4ff;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Description text */
+        .description {
+            font-size: 1.2rem;
+            color: #bbbbbb;
+            margin: 30px 0;
+            line-height: 1.8;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        /* Button container */
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 0.8s backwards;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            color: #000;
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #00d4ff;
+            border: 2px solid #00d4ff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.2);
+        }
+
+        .btn-secondary2 {
+            background: rgba(255, 20, 147, 0.2);
+            color: #ff1493;
+            border: 2px solid #ff1493;
+        }
+
+        .btn-secondary2:hover {
+            background: rgba(255, 20, 147, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(255, 20, 147, 0.2);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            font-size: 0.9rem;
+            color: #666666;
+            animation: fadeInUp 1s ease-out 1s backwards;
+        }
+
+        .footer p {
+            margin: 5px 0;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 1.2rem;
+            }
+
+            .message p {
+                font-size: 1.5rem;
+            }
+
+            .message {
+                padding: 25px;
+                margin: 25px 0;
+            }
+
+            .button-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .description {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .error-icon {
+                font-size: 60px;
+            }
+
+            .message p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="background-animation">
+        <div class="blob blob1"></div>
+        <div class="blob blob2"></div>
+        <div class="blob blob3"></div>
+    </div>
+
+    <!-- Main content -->
+    <div class="container">
+        <div class="error-icon">❌</div>
+        
+        <h1>OOPS!</h1>
+        
+        <h2>Invalid QR Code</h2>
+
+        <div class="message">
+            <p>Sorry, You Selected The <span>Wrong QR CODE</span></p>
+            <p style="color: #888; font-size: 1.5rem; margin-top: 15px;">Please Try Again Or Go Back!</p>
+        </div>
+
+        <p class="description">
+            This QR code doesn't lead to the treasure. Make sure you're scanning the correct code from your clue!
+        </p>
+
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="goBack()">← Try Again</button>
+            <button class="btn btn-secondary" onclick="goHome()">🏠 Go to Hostel</button>
+            <button class="btn btn-secondary2" onclick="location.reload()">🔄 Refresh</button>
+        </div>
+
+        <div class="footer">
+            <p>⚡ Treasure Hunt Challenge 2026 ⚡</p>
+            <p>Keep searching for the right QR code!</p>
+        </div>
+    </div>
+
+    <script>
+        // Button functions
+        function goBack() {
+            history.back();
+        }
+
+        function goHome() {
+            window.location.href = '/'; // Change this to your hostel/home page URL
+        }
+
+        // Add subtle mouse movement effect
+        document.addEventListener('mousemove', (e) => {
+            const blobs = document.querySelectorAll('.blob');
+            blobs.forEach((blob, index) => {
+                const speed = (index + 1) * 2;
+                const x = (e.clientX / window.innerWidth) * speed;
+                const y = (e.clientY / window.innerHeight) * speed;
+                blob.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
